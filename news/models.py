@@ -1,3 +1,4 @@
+from django.core.validators import FileExtensionValidator
 from django.db import models
 # Create your models here.
 class chats(models.Model):
@@ -28,6 +29,13 @@ class Story(models.Model):
     published_at = models.DateTimeField()
     created_at = models.DateTimeField(auto_now_add=True)
     is_pinned = models.BooleanField(default=False, help_text="Pin above other posts")
+    video = models.FileField(
+        upload_to="stories/videos/",
+        blank=True,
+        null=True,
+        validators=[FileExtensionValidator(["mp4", "mov", "m4v", "webm"])],
+        help_text="MP4 recommended (plays on iPhone)",
+    )
 
     class Meta:
         ordering = ["-is_pinned", "-published_at"]
@@ -41,6 +49,21 @@ class Story(models.Model):
         if self.hero_image:
             return self.hero_image.url
         return self.hero_image_url
+
+    @property
+    def video_mime(self):
+        """MIME type for the <video><source> tag, chosen by file extension."""
+        name = (self.video.name or "").lower() if self.video else ""
+        if name.endswith(".mov"):
+            return "video/quicktime"
+        if name.endswith(".webm"):
+            return "video/webm"
+        return "video/mp4"
+
+    @property
+    def video_poster(self):
+        """Uploaded hero photo doubles as the video poster."""
+        return self.hero_image.url if self.hero_image else ""
 
 
 class UsernameSub(models.Model):
