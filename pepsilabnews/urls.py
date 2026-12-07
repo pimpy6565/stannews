@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include, re_path
 from django.conf import settings
-from django.views.static import serve as media_serve
+from news.media_views import serve_media
 from django.views.generic import TemplateView
 from news import urls
 from screen import urls as screen_urls
@@ -27,6 +27,6 @@ urlpatterns = [
     path('game/', TemplateView.as_view(template_name='screen/game.html'), name='game'),
     path('', include(urls)),
     path('screen/', include(screen_urls)),
-    # Serve uploaded media (whitenoise only serves static).
-    re_path(r'^media/(?P<path>.*)$', media_serve, {'document_root': settings.MEDIA_ROOT}),
+    # Serve uploaded media with HTTP Range support (iOS video needs 206).
+    re_path(r'^media/(?P<path>.*)$', serve_media),
 ]
